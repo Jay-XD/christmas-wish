@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="starlit">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1023">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1023'/%3E%3Cpath d='M16 3l2.6 10.4L29 16l-10.4 2.6L16 29l-2.6-10.4L3 16l10.4-2.6Z' fill='%23ffe09e'/%3E%3C/svg%3E">
+  <title>圣诞星愿树</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/scene.js"></script>
+  <script defer src="js/tree.js"></script>
+  <script defer src="js/avatar.js"></script>
+  <script defer src="js/games.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <canvas id="night-sky" aria-hidden="true"></canvas>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.5 14 9.7 22.5 12 14 14.1 12 22.5 9.9 14.1 1.5 12 9.9 9.7Z" fill="currentColor" stroke="none"/><path d="m5 5 2 2m10 10 2 2M5 19l2-2M19 5l-2 2"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4.2-1.1L6 5m12 14-1.2-3.9 4.2-1.1M3 14l4.2 1.1L6 19m12-14-1.2 3.9L21 10"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18.5" rx="3" ry="2.5"/><ellipse cx="17" cy="16.5" rx="3" ry="2.5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11v10h16V11M3 7h18v4H3zM12 7v14m0-14C7 7 6 6 6 4c0-3 5-2 6 3Zm0 0c5 0 6-1 6-3 0-3-5-2-6 3Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l2 13H3L5 8Zm3 1V6a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 3 1 4 4l1 5c0 3-2 4-4 2l-2-2H8l-2 2c-2 2-4 1-4-2l1-5c1-3 2-4 4-4Z"/><path d="M8 10v4m-2-2h4m6-1h.01m3 2h.01"/></symbol>
+  </svg>
+  <header class="topbar">
+    <button id="brand" class="brand" type="button" aria-label="圣诞星愿树徽章">
+      <span class="brand-mark"><svg class="icon"><use href="#i-star"/></svg></span>
+      <span class="brand-text"><strong>圣诞星愿树</strong><small>A Christmas Wish</small></span>
+    </button>
+    <nav class="controls" aria-label="氛围与页面控制">
+      <div class="theme-control">
+        <button id="theme-button" class="control" type="button" aria-expanded="false" aria-controls="theme-menu"><svg class="icon"><use href="#i-star"/></svg><span id="theme-label">星夜鎏金</span></button>
+        <div id="theme-menu" class="theme-menu" hidden>
+          <button type="button" data-theme-choice="starlit"><i></i>星夜鎏金</button>
+          <button type="button" data-theme-choice="aurora"><i></i>极光冰雪</button>
+          <button type="button" data-theme-choice="velvet"><i></i>绯色暖冬</button>
+        </div>
+      </div>
+      <button id="snow-button" class="control" type="button"><svg class="icon"><use href="#i-snow"/></svg><span id="snow-label">漫天飞雪</span></button>
+      <button id="music-button" class="control music" type="button" aria-label="播放八音盒" aria-pressed="false"><svg class="icon"><use href="#i-music"/></svg></button>
+      <button id="letter-button" class="control letter unread" type="button" aria-label="圣诞情书"><svg class="icon"><use href="#i-mail"/></svg><span>圣诞情书</span></button>
+      <button id="quick-reset-button" class="control quick-reset" type="button" aria-label="重置进度"><span class="reset-glyph" aria-hidden="true">↺</span><span class="control-label">重置进度</span></button>
+      <button id="admin-button" class="control" type="button" aria-label="礼物与页面定制"><svg class="icon"><use href="#i-gift"/></svg><span>定制礼物</span></button>
+    </nav>
+  </header>
+
+  <main class="composition">
+    <section class="stage" aria-label="圣诞树上的礼物">
+      <div id="tree" class="tree"></div>
+      <div id="avatar" class="avatar"></div>
+      <div class="stage-caption">
+        <div id="branches" class="branches" hidden>
+          <button id="branch-prev" type="button" aria-label="上一组枝桠">‹</button>
+          <span id="branch-status"></span>
+          <button id="branch-next" type="button" aria-label="下一组枝桠">›</button>
+        </div>
+        <div class="rotation-controls">
+          <button id="turn-left" type="button" aria-label="向左旋转圣诞树">⟲<span> 左转</span></button>
+          <div><p>左右拖动圣诞树 · 背面也藏着礼物</p><p id="space-count"></p></div>
+          <button id="turn-right" type="button" aria-label="向右旋转圣诞树"><span>右转 </span>⟳</button>
+        </div>
+      </div>
+    </section>
+    <section class="wish-card" aria-labelledby="main-title">
+      <div class="card-corner left"></div><div class="card-corner right"></div>
+      <div class="greeting"><i></i><span id="nickname"></span><i></i></div>
+      <h1 id="main-title"></h1>
+      <p id="subtitle" class="subtitle"></p>
+      <div class="inventory">
+        <svg class="icon"><use href="#i-gift"/></svg>
+        <span id="inventory-label">挂在树上的礼物</span>
+        <output id="remaining" aria-live="polite"></output>
+      </div>
+      <div id="chance-row" class="chance-row">
+        <svg class="icon"><use href="#i-game"/></svg><span>可摘礼物机会</span>
+        <output id="chance-count" aria-live="polite"></output>
+      </div>
+      <button id="draw-button" class="primary draw" type="button"><svg class="icon"><use id="draw-icon" href="#i-game"/></svg><span>玩圣诞小游戏 · 解锁摘礼机会</span></button>
+      <button id="more-games" type="button" class="more-games" hidden><svg class="icon"><use href="#i-game"/></svg>再玩一局攒机会</button>
+      <p id="draw-note" class="draw-note" aria-live="polite"></p>
+      <div class="bag-preview">
+        <button id="bag-button" type="button"><svg class="icon"><use href="#i-bag"/></svg><span>我的圣诞礼袋</span><span id="bag-count" class="bag-count">0</span><svg class="icon bag-arrow"><use href="#i-arrow"/></svg></button>
+        <ul id="bag-preview"></ul>
+      </div>
+    </section>
+  </main>
+  <canvas id="effects" aria-hidden="true"></canvas>
+  <div id="flight-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <dialog id="ritual" class="ritual" aria-labelledby="ritual-title">
+    <canvas id="ritual-effects" aria-hidden="true"></canvas>
+    <div class="ritual-content">
+      <button id="ritual-close" type="button" class="close round" aria-label="关闭拆盒"><svg class="icon"><use href="#i-close"/></svg></button>
+      <section id="unboxing">
+        <p class="kicker">Merry Christmas</p>
+        <h2 id="ritual-title">枝头的星愿，为你而来</h2>
+        <button id="open-box" type="button" aria-label="轻触礼盒，解开圣诞丝带"></button>
+        <p id="box-hint">轻触礼盒 · 解开圣诞丝带</p>
+        <button id="open-now" type="button" class="primary">立即拆开</button>
+      </section>
+      <section id="result" hidden aria-labelledby="result-name">
+        <article class="keepsake">
+          <div class="keepsake-top"><i></i> <svg class="icon"><use href="#i-star"/></svg> <i></i></div>
+          <div id="result-art" class="keepsake-art"></div>
+          <p id="result-tag" class="keepsake-tag"></p>
+          <h2 id="result-name"></h2>
+          <div id="result-roll" class="keepsake-roll" hidden aria-live="off">
+            <span class="roll-prefix">¥</span><span id="roll-digits" class="roll-digits">888</span>
+          </div>
+          <p id="result-message" class="keepsake-message"></p>
+          <div class="keepsake-time">星愿摘取时刻 · <time id="result-time"></time></div>
+          <p id="result-redeem" class="keepsake-redeem"></p>
+        </article>
+        <p id="result-reaction" class="result-reaction" hidden></p>
+        <div class="result-actions">
+          <button id="keep-gift" type="button" class="primary">收进我的圣诞礼袋</button>
+          <button id="save-card" type="button" class="secondary">保存高清兑换纪念卡 (PNG)</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="game-dialog" class="modal glass-modal game-dialog" aria-labelledby="games-title">
+    <div class="modal-inner">
+      <button id="game-close" type="button" class="close round" aria-label="关闭小游戏"><svg class="icon"><use href="#i-close"/></svg></button>
+      <p class="kicker">Christmas Games</p>
+      <h2 id="games-title">圣诞小游戏</h2>
+      <div class="game-tabs" aria-label="选择小游戏">
+        <button type="button" data-game="link" aria-pressed="true">🎄 甜心连连看</button>
+        <button type="button" data-game="sudoku" aria-pressed="false">❄️ 星愿数独</button>
+      </div>
+      <p id="game-rules" class="game-rules"></p>
+      <div id="game-area">
+        <div id="link-board" class="link-board">
+          <div id="link-grid" class="game-grid" role="group" aria-label="4×4 连连看"></div>
+          <svg id="link-trace" class="link-trace" viewBox="0 0 6 6" aria-hidden="true"><polyline/></svg>
+        </div>
+        <div id="sudoku-panel" hidden>
+          <div id="sudoku-grid" class="game-grid sudoku-grid" role="group" aria-label="4×4 迷你数独"></div>
+          <div id="sudoku-values" class="sudoku-values" aria-label="填入选中空格"></div>
+          <button id="sudoku-display" class="more-games" type="button">改用数字</button>
+        </div>
+        <div class="game-actions">
+          <button id="game-hint" type="button" class="secondary"></button>
+          <button id="game-restart" type="button" class="secondary"></button>
+        </div>
+      </div>
+      <p id="game-message" class="game-message" role="status"></p>
+      <div id="game-victory" class="game-victory" hidden>
+        <div aria-hidden="true">✦</div><strong>多了一次摘礼机会</strong>
+        <button id="game-return" type="button" class="primary">回到圣诞树</button>
+      </div>
+      <canvas id="game-effects" aria-hidden="true"></canvas>
+    </div>
+  </dialog>
+
+  <dialog id="letter-dialog" class="modal letter-dialog" aria-labelledby="letter-title">
+    <article class="stationery">
+      <button type="button" class="close round" data-close aria-label="关闭情书"><svg class="icon"><use href="#i-close"/></svg></button>
+      <span class="wax" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></span>
+      <p class="kicker">With all my love</p>
+      <h2 id="letter-title"></h2>
+      <p id="letter-body"></p>
+      <p id="letter-sign"></p>
+    </article>
+  </dialog>
+
+  <dialog id="bag-dialog" class="modal glass-modal" aria-labelledby="bag-title">
+    <div class="modal-inner">
+      <button type="button" class="close round" data-close aria-label="关闭礼袋"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="bag-title">我的圣诞礼袋</h2>
+      <p id="bag-empty">礼袋还是空的，去树上摘一份星愿吧。</p>
+      <ul id="bag-list" class="bag-list"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="admin-dialog" class="modal glass-modal admin-dialog" aria-labelledby="admin-title">
+    <div class="modal-inner">
+      <button type="button" class="close round" data-close aria-label="关闭定制后台"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="admin-title">礼物与页面定制</h2>
+      <section class="prep-panel" aria-labelledby="prep-title" aria-describedby="prep-description">
+        <h3 id="prep-title">送她前的准备</h3>
+        <p id="prep-description" class="form-hint">清空试抽与小游戏进度，保留你写好的文案和备好的礼物。</p>
+        <div class="admin-actions">
+          <button id="reset-draws" type="button" class="secondary">↺ 恢复未选礼物初始状态</button>
+          <button id="reset-and-hide" type="button" class="primary">💝 重置并开启女友模式（准备送她）</button>
+        </div>
+        <p id="prep-status" class="form-hint" role="status"></p>
+      </section>
+      <p class="modal-intro">修改会自动保存在当前浏览器。</p>
+      <form id="admin-form">
+        <fieldset>
+          <legend>专属文案</legend>
+          <div class="form-grid">
+            <label>女友昵称<input name="nickname"></label>
+            <label>主标题<input name="title"></label>
+            <label class="wide">副标题<textarea name="subtitle" rows="2"></textarea></label>
+            <label class="wide">兑奖提示语<textarea name="redeem" rows="2"></textarea></label>
+            <label>情书标题<input name="letterTitle"></label>
+            <label>落款署名<input name="letterSign"></label>
+            <label class="wide">情书正文<textarea name="letterBody" rows="5"></textarea></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>抽奖规则</legend>
+          <div class="form-grid">
+            <label>抽奖模式<select name="mode"><option value="no-replace">不放回实物模式</option><option value="replace">放回随机模式</option></select></label>
+            <label>最多抽几次（0 为不限）<input name="maxDraws" type="number" min="0" step="1"></label>
+            <label class="check wide"><input name="girlfriendMode" type="checkbox">开启女友模式（隐藏定制入口）</label>
+            <p class="form-hint wide">连续快速点击左上角徽章 5 次、按 Shift + S，或在页面地址加入 ?admin=1，即可重新打开定制。</p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>小游戏与摘礼机会</legend>
+          <div class="form-grid">
+            <label class="check wide"><input name="gameUnlock" type="checkbox">需要通关小游戏解锁摘礼机会</label>
+            <label>初始免费次数<input name="initialChances" type="number" min="0" max="9999" step="1"></label>
+            <button id="grant-chance" type="button" class="secondary">＋ 直接赠送 1 次机会</button>
+            <p class="form-hint wide">初始次数在首次打开或重置记录时发放。</p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>小杰卡通形象</legend>
+          <div class="form-grid">
+            <label>头顶称呼<input name="avatarName" maxlength="24"></label>
+            <label>头饰<select name="avatarHat"><option value="santa">🎅 圣诞绒帽</option><option value="reindeer">🦌 麋鹿发箍</option><option value="none">❄️ 清爽发型</option></select></label>
+            <label class="check wide"><input name="avatarGlasses" type="checkbox">👓 戴黑色方框眼镜</label>
+            <label class="wide">自定义卡通立绘图片 URL<input name="avatarImage" type="url" placeholder="https://…"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>树上的礼物</legend>
+          <div class="admin-actions">
+            <button id="add-gift" type="button" class="secondary">＋ 新增礼物</button>
+            <button id="restore-gifts" type="button" class="secondary">恢复默认 6 件礼物</button>
+          </div>
+          <div id="gift-editor"></div>
+        </fieldset>
+        <div class="admin-actions admin-footer">
+          <button id="share-button" type="button" class="primary">复制女友专属分享链接</button>
+          <button id="export-js" type="button" class="secondary">导出 config.js</button>
+          <button id="export-json" type="button" class="secondary">导出 JSON</button>
+        </div>
+        <label id="share-fallback" hidden>复制此链接<textarea id="share-url" rows="3" readonly></textarea></label>
+        <p id="admin-feedback" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
